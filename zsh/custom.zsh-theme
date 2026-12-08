@@ -11,7 +11,6 @@ typeset -gA custom_colors
   local -A defaults=(
     line      '#54546D'
     dim       '#727169'
-    stamp     '#7FB4CA'
     path      '#7E9CD8'
     clean     '#98BB6C'
     dirty     '#E46876'
@@ -31,6 +30,7 @@ typeset -gA custom_colors
 }
 
 export VIRTUAL_ENV_DISABLE_PROMPT=1
+typeset -g CUSTOM_PATH=${CUSTOM_PATH:-dir}
 
 # --- state ---
 typeset -g  _custom_line1=""
@@ -159,7 +159,7 @@ _custom_path() {
   local leaf=${p:t} parent=""
   if [[ $p == / ]]; then
     leaf=/
-  elif [[ $p == */* ]]; then
+  elif [[ $p == */* && $CUSTOM_PATH == full ]]; then
     parent=${p%/*}/
   fi
   REPLY="%F{${custom_colors[dim]}}${parent//\%/%%}%B%F{${custom_colors[path]}}${leaf//\%/%%}%b"
@@ -168,22 +168,9 @@ _custom_path() {
 _custom_render() {
   local l=${custom_colors[line]}
   _custom_path
-  local left="%F{$l}┌─[${_custom_host}${REPLY}%F{$l}]"
-  [[ -n $_custom_git ]] && left+="─${_custom_git}"
-  left+="%F{$l}"
-  [[ -n $_custom_extras ]] && left+="─${_custom_extras}%F{$l} "
-  local right="[%F{${custom_colors[dim]}}%D{%H:%M:%S}%F{$l}]"
-
-  # visible width
-  local exp=${(%)left}${(%)right}
-  exp=${(S)exp//$'\e['*m/}
-  local -i pad=$(( COLUMNS - 1 - ${(m)#exp} ))
-
-  if (( pad >= 1 )); then
-    _custom_line1="${left}${(pl:pad::─:)}${right}"
-  else
-    _custom_line1="${left}"
-  fi
+  _custom_line1="%F{$l}┌─[${_custom_host}${REPLY}%F{$l}]"
+  [[ -n $_custom_git ]] && _custom_line1+="─${_custom_git}"
+  [[ -n $_custom_extras ]] && _custom_line1+="%F{$l}─${_custom_extras}"
 }
 
 _custom_precmd() {
@@ -219,6 +206,13 @@ _custom_precmd() {
   PROMPT=$_custom_prompt_full
 }
 
+custom-path-toggle() {
+  [[ $CUSTOM_PATH == full ]] && CUSTOM_PATH=dir || CUSTOM_PATH=full
+  _custom_render
+  zle reset-prompt
+}
+zle -N custom-path-toggle
+
 # transient prompt
 _custom_line_finish() {
   [[ $CONTEXT == start ]] || return 0
@@ -228,10 +222,11 @@ _custom_line_finish() {
 
 typeset -g _custom_prompt_full='${_custom_line1}%f
 %F{${custom_colors[line]}}└─%(?.%F{${custom_colors[clean]}}.%F{${custom_colors[error]}})%B$%b%f '
-typeset -g _custom_prompt_transient='%F{${custom_colors[dim]}}[%F{${custom_colors[stamp]}}%D{%H:%M:%S}%F{${custom_colors[dim]}}]%B%F{${custom_colors[path]}}$%b%f '
+typeset -g _custom_prompt_transient='%F{${custom_colors[line]}}─[%B%F{${custom_colors[path]}}%1~%b%F{${custom_colors[line]}}]─[%F{${custom_colors[dim]}}%D{%H:%M:%S}%F{${custom_colors[line]}}]─%(?.%F{${custom_colors[clean]}}.%F{${custom_colors[error]}})%B$%b%f '
 
 # --- hooks ---
 add-zsh-hook precmd _custom_precmd
 add-zle-hook-widget line-finish _custom_line_finish
+bindkey '^[o' custom-path-toggle
 
 PROMPT=$_custom_prompt_full
