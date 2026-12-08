@@ -13,7 +13,7 @@
 %hidden CUSTOM_SEL="#2d4f67"
 
 # --- truecolor ---
-set -as terminal-features ",*256col*:RGB"
+set -s terminal-features[100] "*256col*:RGB"
 
 # --- status line ---
 set -g status on
@@ -34,7 +34,7 @@ set -g status-right "\
 
 # --- window names ---
 set -g automatic-rename on
-set -g automatic-rename-format "#{=20:#{?#{m/r:^-?(zsh|bash|sh|fish)$,#{pane_current_command}},#{?#{==:#{pane_current_path},$HOME},~,#{b:pane_current_path}},#{pane_current_command}}}"
+set -g automatic-rename-format "#{=20:#{?#{m/r:^-?(zsh|bash|sh|fish)$,#{pane_current_command}},#{?#{==:#{pane_current_path},$HOME},~,#{b:pane_current_path}},#{?#{==:#{pane_current_command},ssh},#{?#{m:*@*,#{pane_title}},#{s/^[^@]*@([^ #:]+).*$/\\1/:pane_title},#{s/^.* //:pane_title}},#{pane_current_command}}}}"
 
 # --- window list ---
 set -g window-status-separator ""
