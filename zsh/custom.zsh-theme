@@ -222,7 +222,7 @@ _custom_line_finish() {
 
 typeset -g _custom_prompt_full='${_custom_line1}%f
 %F{${custom_colors[line]}}└─%(?.%F{${custom_colors[clean]}}.%F{${custom_colors[error]}})%B$%b%f '
-typeset -g _custom_prompt_transient='%F{${custom_colors[line]}}─[%B%F{${custom_colors[path]}}%1~%b%F{${custom_colors[line]}}]─[%F{${custom_colors[dim]}}%D{%H:%M:%S}%F{${custom_colors[line]}}]─%(?.%F{${custom_colors[clean]}}.%F{${custom_colors[error]}})%B$%b%f '
+typeset -g _custom_prompt_transient='%F{${custom_colors[line]}}──[%B%F{${custom_colors[path]}}%1~%b%F{${custom_colors[line]}}]─[%F{${custom_colors[dim]}}%D{%H:%M:%S}%F{${custom_colors[line]}}]─%(?.%F{${custom_colors[clean]}}.%F{${custom_colors[error]}})%B$%b%f '
 
 # --- hooks ---
 add-zsh-hook precmd _custom_precmd
